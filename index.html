@@ -27,6 +27,8 @@
       --success-bg: #F0FDF4;
       --shadow-sm: 0 1px 2px rgba(32, 40, 32, 0.05);
       --shadow-md: 0 4px 12px rgba(32, 40, 32, 0.08);
+      --glow-outline: 0 0 0 1px rgba(52, 75, 53, 0.16), 0 6px 22px rgba(52, 75, 53, 0.09);
+      --glow-outline-hover: 0 0 0 1.5px rgba(52, 75, 53, 0.38), 0 10px 28px rgba(52, 75, 53, 0.16);
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
@@ -125,10 +127,15 @@
     }
     .landing-card {
       background: var(--main-white);
-      border: 1px solid var(--border-color);
+      border: 1px solid rgba(52, 75, 53, 0.22);
       border-radius: var(--radius-lg);
       padding: 2rem;
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--glow-outline);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .landing-card:hover {
+      border-color: rgba(52, 75, 53, 0.42);
+      box-shadow: var(--glow-outline-hover);
     }
     .feature-pills {
       display: grid;
@@ -138,9 +145,16 @@
     }
     .feature-pill-box {
       background: var(--bg-page);
-      border: 1px solid var(--border-color);
+      border: 1px solid rgba(52, 75, 53, 0.18);
       border-radius: var(--radius-md);
       padding: 1rem;
+      box-shadow: 0 0 14px rgba(52, 75, 53, 0.05);
+      transition: all 0.2s ease;
+    }
+    .feature-pill-box:hover {
+      border-color: rgba(52, 75, 53, 0.4);
+      box-shadow: 0 0 18px rgba(52, 75, 53, 0.12);
+      transform: translateY(-1px);
     }
 
     /* Login View */
@@ -154,12 +168,17 @@
     }
     .login-card {
       background: var(--main-white);
-      border: 1px solid var(--border-color);
+      border: 1px solid rgba(52, 75, 53, 0.25);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--glow-outline);
       width: 100%;
       max-width: 420px;
       padding: 2rem 1.75rem;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .login-card:hover {
+      border-color: rgba(52, 75, 53, 0.42);
+      box-shadow: var(--glow-outline-hover);
     }
     .login-header {
       text-align: center;
@@ -316,10 +335,15 @@
     /* Cards & Grids */
     .card {
       background: var(--main-white);
-      border: 1px solid var(--border-color);
+      border: 1px solid rgba(52, 75, 53, 0.18);
       border-radius: var(--radius-md);
       padding: 1.25rem;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--glow-outline);
+      transition: box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .card:hover {
+      border-color: rgba(52, 75, 53, 0.35);
+      box-shadow: var(--glow-outline-hover);
     }
     .stats-grid {
       display: grid;
@@ -329,13 +353,19 @@
     }
     .stat-card {
       background: var(--main-white);
-      border: 1px solid var(--border-color);
+      border: 1px solid rgba(52, 75, 53, 0.18);
       border-radius: var(--radius-md);
       padding: 1.15rem;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--glow-outline);
+      transition: transform 0.2s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .stat-card:hover {
+      border-color: rgba(52, 75, 53, 0.4);
+      box-shadow: var(--glow-outline-hover);
+      transform: translateY(-2px);
     }
     .stat-icon {
       width: 40px;
@@ -473,15 +503,17 @@
       justify-content: space-between;
       gap: 1rem;
       padding: 0.9rem 1rem;
-      border: 1px solid var(--border-color);
+      border: 1px solid rgba(52, 75, 53, 0.16);
       border-radius: var(--radius-sm);
       margin-bottom: 0.6rem;
       background: var(--main-white);
-      transition: border-color 0.15s, background 0.15s;
+      box-shadow: 0 0 12px rgba(52, 75, 53, 0.04);
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
     }
     .amalan-item.checked {
       border-color: var(--highlight-green);
       background: #F9FBF9;
+      box-shadow: 0 0 16px rgba(52, 75, 53, 0.14);
     }
     .status-pills {
       display: flex;
@@ -732,12 +764,26 @@
 
       <form id="login-form">
         <div class="form-group">
-          <label class="form-label" for="login-username">Username</label>
-          <input type="text" id="login-username" class="form-control" placeholder="Masukkan username akun" required autocomplete="username" />
+          <div class="flex items-center justify-between mb-1">
+            <label class="form-label" for="login-username" style="margin-bottom:0;">Username</label>
+            <button type="button" id="btn-refresh-users" class="text-xs font-semibold" style="background:none;border:none;color:var(--highlight-green);cursor:pointer;padding:0;" onclick="loadRegisteredUsernames(true)">
+              Muat Daftar Akun
+            </button>
+          </div>
+          <input type="text" id="login-username" list="registered-usernames-list" class="form-control" placeholder="Ketik atau pilih username terdaftar" required autocomplete="username" />
+          <datalist id="registered-usernames-list"></datalist>
+          <select id="login-username-select" class="form-control mt-2 text-xs" onchange="if(this.value){ document.getElementById('login-username').value = this.value; }">
+            <option value="">-- Atau pilih langsung akun terdaftar --</option>
+          </select>
         </div>
         <div class="form-group">
           <label class="form-label" for="login-password">Password</label>
-          <input type="password" id="login-password" class="form-control" placeholder="Masukkan password" required autocomplete="current-password" />
+          <div style="position:relative;display:flex;align-items:center;">
+            <input type="password" id="login-password" class="form-control" style="padding-right:2.75rem;" placeholder="Masukkan password" required autocomplete="current-password" />
+            <button type="button" id="btn-toggle-password" onclick="toggleLoginPasswordVisibility()" aria-label="Tampilkan atau sembunyikan password" style="position:absolute;right:0.65rem;background:transparent;border:none;color:var(--highlight-gray);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0.25rem;">
+              <i id="icon-toggle-password" data-lucide="eye" style="width:18px;height:18px;"></i>
+            </button>
+          </div>
         </div>
         <button type="submit" id="btn-login-submit" class="btn btn-primary w-full mt-2">
           <i data-lucide="log-in" style="width:18px;height:18px;"></i>
@@ -833,10 +879,48 @@
      * KONFIGURASI API BACKEND GOOGLE APPS SCRIPT
      * ============================================================================
      */
-    const API_URL = "https://script.google.com/macros/s/AKfycbwhBL1bFLWQp__pYP7pnq-myqfu2_yD9J9J_sZuvISN0of4H0ws3T9J9gvHfMHiHaFj_w/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbw3Cz7-4g6Ui-i1W6kCoz4rlhyI_p3uTeBsePZhjGv0OJ6JXqexd9yRR6UTCgH4oa9BcA/exec";
 
-    // Menggunakan file logo asli yang diunggah ke repository GitHub
-    const SCHOOL_LOGO_BASE64 = "./logo-al-ishlah.png";
+    // Mengambil file logo langsung dari repository GitHub Anda (mendukung relatif & raw GitHub)
+    const GITHUB_LOGO_CANDIDATES = [
+      "./logo-al-ishlah.png",
+      "./logo%20al%20ishlah.png",
+      "https://raw.githubusercontent.com/swifties-ylor/mutabaah-al-ishlah/main/logo-al-ishlah.png",
+      "https://raw.githubusercontent.com/swifties-ylor/mutabaah-al-ishlah/main/logo%20al%20ishlah.png",
+      "https://raw.githubusercontent.com/swifties-ylor/mutabaah-al-ishlah/main/logo.png"
+    ];
+    const SCHOOL_LOGO_BASE64 = GITHUB_LOGO_CANDIDATES[0];
+
+    // Fallback SVG jika semua kandidat file logo di GitHub belum ditemukan
+    const SCHOOL_LOGO_FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#344B35"/>
+            <stop offset="100%" stop-color="#1E2E1F"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="120" rx="24" fill="url(#g)"/>
+        <circle cx="60" cy="60" r="46" fill="none" stroke="#D97706" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <path d="M60 26 L70 46 L92 49 L76 64 L80 86 L60 75 L40 86 L44 64 L28 49 L50 46 Z" fill="none" stroke="#E8EFE8" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="60" y="65" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="18">AI</text>
+      </svg>
+    `);
+
+    function applyLogoWithFallback(imgEl) {
+      if (!imgEl) return;
+      let idx = 0;
+      imgEl.onerror = function () {
+        idx++;
+        if (idx < GITHUB_LOGO_CANDIDATES.length) {
+          this.src = GITHUB_LOGO_CANDIDATES[idx];
+        } else {
+          this.onerror = null;
+          this.src = SCHOOL_LOGO_FALLBACK_SVG;
+        }
+      };
+      imgEl.src = GITHUB_LOGO_CANDIDATES[0];
+    }
 
     const ISLAMIC_QUOTES = [
       {
@@ -927,8 +1011,7 @@
     // Inisialisasi Awal
     document.addEventListener('DOMContentLoaded', () => {
       ['loading-logo', 'landing-nav-logo', 'landing-hero-logo', 'login-logo', 'sidebar-logo', 'header-logo'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.src = SCHOOL_LOGO_BASE64;
+        applyLogoWithFallback(document.getElementById(id));
       });
 
       if (!API_URL || API_URL === "MASUKKAN_URL_WEB_APP") {
@@ -966,75 +1049,42 @@
       document.getElementById('landing-view').classList.add('hidden');
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-view').classList.remove('hidden');
+      loadRegisteredUsernames(false);
       lucide.createIcons();
     }
 
-    // =========================================================================
-    // KOMUNIKASI API (AMAN UNTUK GITHUB PAGES -> GOOGLE APPS SCRIPT)
-    // =========================================================================
-    async function callApi(action, payload = {}) {
-      if (!API_URL || API_URL === "MASUKKAN_URL_WEB_APP") {
-        throw new Error("URL Web App Google Apps Script belum dikonfigurasi pada index.html.");
-      }
-
-      const bodyData = JSON.stringify({
-        action: action,
-        token: AppState.token || "",
-        payload: payload
-      });
-
-      const response = await fetch(API_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: {
-          "Content-Type": "text/plain;charset=utf-8"
-        },
-        body: bodyData
-      });
-
-      if (!response.ok) {
-        throw new Error("Gagal terhubung ke server (" + response.status + ")");
-      }
-
-      const result = await response.json();
-      if (!result.success) {
-        if (result.message && result.message.toLowerCase().includes("sesi tidak valid")) {
-          clearSessionAndShowLogin();
-        }
-        throw new Error(result.message || "Permintaan ditolak oleh server.");
-      }
-      return result.data;
+    function toggleLoginPasswordVisibility() {
+      const input = document.getElementById('login-password');
+      const icon = document.getElementById('icon-toggle-password');
+      if (!input || !icon) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      icon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+      lucide.createIcons();
     }
 
-    // =========================================================================
-    // AUTENTIKASI & SESI
-    // =========================================================================
-    async function handleLoginSubmit(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btn-login-submit');
-      const username = document.getElementById('login-username').value.trim();
-      const password = document.getElementById('login-password').value;
-
-      if (!username || !password) return;
-
-      btn.disabled = true;
-      btn.innerHTML = '<span>Memverifikasi...</span>';
+    async function loadRegisteredUsernames(showFeedback = false) {
+      const selectEl = document.getElementById('login-username-select');
+      const datalistEl = document.getElementById('registered-usernames-list');
+      if (!selectEl || !datalistEl) return;
 
       try {
-        const data = await callApi('loginUser', { username, password });
-        AppState.token = data.token;
-        AppState.user = data.user;
-        sessionStorage.setItem('alishlah_session_token', data.token);
-        sessionStorage.setItem('alishlah_session_user', JSON.stringify(data.user));
-        document.getElementById('login-password').value = '';
-        showToast('Selamat datang, ' + escapeHtml(data.user.displayName), 'success');
-        initAuthenticatedApp();
+        const list = await callApi('getLoginDirectory', {});
+        const accounts = Array.isArray(list) ? list : [];
+        datalistEl.innerHTML = accounts.map(acc =>
+          `<option value="${escapeHtml(acc.username)}">${escapeHtml(acc.displayName)} (${escapeHtml(acc.role)})</option>`
+        ).join('');
+        selectEl.innerHTML = '<option value="">-- Pilih akun terdaftar (' + accounts.length + ' tersedia) --</option>' +
+          accounts.map(acc =>
+            `<option value="${escapeHtml(acc.username)}">${escapeHtml(acc.username)} — ${escapeHtml(acc.displayName)} [${escapeHtml(acc.role)}]</option>`
+          ).join('');
+        if (showFeedback) {
+          showToast('Daftar ' + accounts.length + ' akun terdaftar berhasil dimuat.', 'success');
+        }
       } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="log-in" style="width:18px;height:18px;"></i><span>Masuk ke Sistem</span>';
-        lucide.createIcons();
+        if (showFeedback) {
+          showToast('Gagal memuat daftar akun: ' + err.message, 'error');
+        }
       }
     }
 
@@ -1082,8 +1132,72 @@
     }
 
     // =========================================================================
-    // NAVIGASI RESPONSIF
+    // KONEKSI API BACKEND & AUTENTIKASI
     // =========================================================================
+    async function callApi(action, payload = {}) {
+      if (!API_URL || API_URL === "MASUKKAN_URL_WEB_APP") {
+        throw new Error("URL Web App Google Apps Script belum dikonfigurasi pada API_URL.");
+      }
+
+      const response = await fetch(API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify({
+          action: action,
+          token: AppState.token || "",
+          payload: payload
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("Koneksi jaringan gagal (HTTP " + response.status + ").");
+      }
+
+      const result = await response.json();
+      if (!result.success) {
+        if (result.message && result.message.toLowerCase().includes("sesi tidak valid")) {
+          clearSessionAndShowLogin();
+        }
+        throw new Error(result.message || "Terjadi kesalahan pada server.");
+      }
+      return result.data;
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById("login-username").value.trim();
+      const password = document.getElementById("login-password").value;
+      const btn = document.getElementById("btn-login-submit");
+
+      if (!username || !password) {
+        showToast("Username dan password wajib diisi.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>Memeriksa akun...</span>';
+
+      try {
+        const data = await callApi("loginUser", { username, password });
+        AppState.token = data.token;
+        AppState.user = data.user;
+        sessionStorage.setItem("alishlah_session_token", data.token);
+        sessionStorage.setItem("alishlah_session_user", JSON.stringify(data.user));
+        document.getElementById("login-form").reset();
+        showToast("Selamat datang, " + (data.user.displayName || data.user.username) + "!", "success");
+        initAuthenticatedApp();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="log-in" style="width:18px;height:18px;"></i><span>Masuk ke Sistem</span>';
+        lucide.createIcons();
+      }
+    }
+
     function renderNavigation() {
       const menus = ROLE_MENUS[AppState.user.role] || [];
       const sidebarNav = document.getElementById('sidebar-nav');
@@ -1092,7 +1206,7 @@
       sidebarNav.innerHTML = menus.map(m => `
         <button type="button" class="nav-item ${AppState.activeTab === m.id ? 'active' : ''}" data-tab="${m.id}" onclick="navigateTo('${m.id}')">
           <i data-lucide="${m.icon}" style="width:18px;height:18px;"></i>
-          <span>${m.label}</span>
+          <span>${escapeHtml(m.label)}</span>
         </button>
       `).join('');
 
@@ -1100,7 +1214,7 @@
       mobileNav.innerHTML = bottomMenus.map(m => `
         <button type="button" class="mobile-nav-btn ${AppState.activeTab === m.id ? 'active' : ''}" data-tab="${m.id}" onclick="navigateTo('${m.id}')">
           <i data-lucide="${m.icon}" style="width:19px;height:19px;"></i>
-          <span>${m.label.split(' ')[0]}</span>
+          <span>${escapeHtml(m.label.split(' ')[0])}</span>
         </button>
       `).join('') + `
         <button type="button" class="mobile-nav-btn" onclick="toggleMobileSidebar(true)">
@@ -1128,13 +1242,13 @@
       AppState.activeTab = tabId;
       toggleMobileSidebar(false);
 
-      document.querySelectorAll('.nav-item, .mobile-nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+      document.querySelectorAll('.nav-item, .mobile-nav-btn').forEach(el => {
+        el.classList.toggle('active', el.dataset.tab === tabId);
       });
 
       const menus = ROLE_MENUS[AppState.user.role] || [];
-      const currentMenu = menus.find(m => m.id === tabId);
-      document.getElementById('page-title').textContent = currentMenu ? currentMenu.label : 'Dashboard';
+      const found = menus.find(m => m.id === tabId);
+      document.getElementById('page-title').textContent = found ? found.label : 'Dashboard';
 
       const container = document.getElementById('main-content');
       container.innerHTML = renderSkeletonCards();
@@ -1143,9 +1257,9 @@
         await renderTabContent(tabId, container);
       } catch (err) {
         container.innerHTML = `
-          <div class="card">
-            <h3 class="font-bold text-danger mb-2">Gagal Memuat Data</h3>
-            <p class="text-sm text-gray mb-3">${escapeHtml(err.message)}</p>
+          <div class="card" style="border-color:#FECACA;background:var(--danger-bg);">
+            <h3 class="font-bold text-danger mb-2">Gagal Memuat Halaman</h3>
+            <p class="text-sm mb-3">${escapeHtml(err.message)}</p>
             <button type="button" class="btn btn-primary btn-sm" onclick="navigateTo('${tabId}')">Coba Lagi</button>
           </div>
         `;
@@ -1235,7 +1349,7 @@
 
         <div class="card mb-4 flex items-center justify-between" style="flex-wrap:wrap;gap:1rem;">
           <div class="flex items-center gap-3">
-            <img src="${SCHOOL_LOGO_BASE64}" alt="Logo" style="width:48px;height:48px;border-radius:12px;" />
+            <img src="${SCHOOL_LOGO_BASE64}" onerror="this.onerror=null;this.src=SCHOOL_LOGO_FALLBACK_SVG;" alt="Logo" style="width:48px;height:48px;border-radius:12px;" />
             <div>
               <p class="text-xs text-gray">Assalamu’alaikum,</p>
               <h3 class="font-bold text-lg">${escapeHtml(st.studentName)}</h3>
@@ -2898,7 +3012,29 @@
 
       container.innerHTML = `
         <div class="card mb-4">
-          <h3 class="font-bold mb-2">Buat Akun Pengguna Baru</h3>
+          <div class="flex items-center justify-between mb-2" style="flex-wrap:wrap;gap:0.5rem;">
+            <h3 class="font-bold">Buat Akun Massal (Otomatis &amp; Cepat)</h3>
+            <span class="badge badge-green">Password Acak Unik Tiap Akun</span>
+          </div>
+          <p class="text-xs text-gray mb-3">Membuatkan akun sekaligus untuk seluruh anggota kelompok yang belum punya akun. Daftar username &amp; password sementara langsung dapat diunduh sebagai CSV.</p>
+          <div class="flex gap-2" style="flex-wrap:wrap;">
+            <select id="bulk-target-group" class="form-control" style="max-width:280px;">
+              <option value="STAFF">Semua Pembina (6 Musyrif &amp; Musyrifah)</option>
+              <option value="CLASS_X">Siswa Kelas X (19 Siswa)</option>
+              <option value="CLASS_XI">Siswa Kelas XI (19 Siswa)</option>
+              <option value="CLASS_XII">Siswa Kelas XII (23 Siswa)</option>
+              <option value="ALL_STUDENTS">Seluruh Siswa (61 Siswa)</option>
+            </select>
+            <button type="button" id="btn-bulk-gen" class="btn btn-primary" onclick="runBulkGenerateAccounts()">
+              <i data-lucide="zap" style="width:16px;height:16px;"></i>
+              <span>Generate Akun Sekaligus</span>
+            </button>
+          </div>
+          <div id="bulk-result-box" class="hidden mt-4 p-3" style="background:var(--light-green);border-radius:10px;"></div>
+        </div>
+
+        <div class="card mb-4">
+          <h3 class="font-bold mb-2">Buat Akun Pengguna Satuan</h3>
           <p class="text-xs text-gray mb-3">Tidak ada akun yang diaktifkan otomatis tanpa pengaturan Admin. Password minimal 8 karakter.</p>
           <form onsubmit="submitCreateUserAccount(event)">
             <div class="stats-grid" style="margin-bottom:0.5rem;">
@@ -2974,6 +3110,56 @@
       } catch (err) {
         showToast(err.message, 'error');
       }
+    }
+
+    async function runBulkGenerateAccounts() {
+      const targetGroup = document.getElementById('bulk-target-group').value;
+      const btn = document.getElementById('btn-bulk-gen');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Memproses...</span>';
+
+      try {
+        const res = await callApi('bulkGenerateAccounts', { targetGroup });
+        const list = res.createdList || [];
+        const box = document.getElementById('bulk-result-box');
+
+        if (list.length === 0) {
+          showToast(res.message || 'Semua akun pada kelompok ini sudah dibuat sebelumnya.', 'info');
+        } else {
+          window._lastGeneratedCredentials = list;
+          box.classList.remove('hidden');
+          box.innerHTML = `
+            <div class="flex items-center justify-between mb-2" style="flex-wrap:wrap;gap:0.5rem;">
+              <strong class="text-sm" style="color:var(--highlight-green);">Berhasil membuat ${list.length} akun baru! Segera unduh daftar password sementara ini (tidak ditampilkan ulang setelah halaman ditutup):</strong>
+              <button type="button" class="btn btn-primary btn-sm" onclick="downloadGeneratedCredentialsCSV()">Download CSV Kredensial</button>
+            </div>
+            <div class="table-responsive" style="background:#fff;max-height:240px;">
+              <table>
+                <thead><tr><th>ID</th><th>Nama</th><th>Role</th><th>Username</th><th>Password Sementara</th></tr></thead>
+                <tbody>
+                  ${list.map(c => `<tr><td>${escapeHtml(c.referenceId)}</td><td>${escapeHtml(c.fullName)}</td><td>${escapeHtml(c.role)}</td><td class="font-bold">${escapeHtml(c.username)}</td><td><code>${escapeHtml(c.tempPassword)}</code></td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+          showToast('Berhasil membuat ' + list.length + ' akun!', 'success');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="zap" style="width:16px;height:16px;"></i><span>Generate Akun Sekaligus</span>';
+        lucide.createIcons();
+      }
+    }
+
+    function downloadGeneratedCredentialsCSV() {
+      const list = window._lastGeneratedCredentials || [];
+      if (!list.length) return;
+      const lines = ['ID,Nama,Role,Username,PasswordSementara'].concat(
+        list.map(c => `${c.referenceId},"${c.fullName}",${c.role},${c.username},${c.tempPassword}`)
+      );
+      downloadBlob(lines.join('\n'), 'Daftar_Akun_Mutabaah_Al_Ishlah.csv', 'text/csv;charset=utf-8;');
     }
 
     async function renderAdminPilotPage(container) {
