@@ -6,7 +6,7 @@
  */
 
 window.AppConfig = {
-  API_URL: "https://script.google.com/macros/s/AKfycbw3Cz7-4g6Ui-i1W6kCoz4rlhyI_p3uTeBsePZhjGv0OJ6JXqexd9yRR6UTCgH4oa9BcA/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbyzZjdiRvQVM4yCRc4KqHm4JdG_of4L2EbC4Vmnc10zMW_ageJYtaeRADDCdOEOPvRLig/exec",
   SCHOOL_NAME: "SMA Islam Terpadu Al Ishlah",
   APP_TITLE: "Mutaba’ah Yaumiyah",
   GITHUB_LOGO_CANDIDATES: [
