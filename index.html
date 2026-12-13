@@ -967,10 +967,71 @@
     if (typeof startPrayerReminderLoop !== 'function') {
       window.startPrayerReminderLoop = function () {};
     }
+    if (typeof toggleLoginPasswordVisibility !== 'function') {
+      window.toggleLoginPasswordVisibility = function () {
+        const input = document.getElementById('login-password');
+        const icon = document.getElementById('icon-toggle-password');
+        if (!input || !icon) return;
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        icon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+        if (window.lucide) lucide.createIcons();
+      };
+    }
+    if (typeof loadRegisteredUsernames !== 'function') {
+      window.loadRegisteredUsernames = async function (showFeedback = false) {
+        if (typeof callApi !== 'function') return;
+        const selectEl = document.getElementById('login-username-select');
+        const datalistEl = document.getElementById('registered-usernames-list');
+        if (!selectEl || !datalistEl) return;
+        try {
+          const list = await callApi('getLoginDirectory', {});
+          const accounts = Array.isArray(list) ? list : [];
+          datalistEl.innerHTML = accounts.map(acc =>
+            `<option value="${escapeHtml(acc.username)}">${escapeHtml(acc.displayName)} (${escapeHtml(acc.role)})</option>`
+          ).join('');
+          selectEl.innerHTML = '<option value="">-- Pilih akun terdaftar (' + accounts.length + ' tersedia) --</option>' +
+            accounts.map(acc =>
+              `<option value="${escapeHtml(acc.username)}">${escapeHtml(acc.username)} — ${escapeHtml(acc.displayName)} [${escapeHtml(acc.role)}]</option>`
+            ).join('');
+          if (showFeedback) showToast('Daftar ' + accounts.length + ' akun berhasil dimuat.', 'success');
+        } catch (err) {
+          if (showFeedback) showToast('Gagal memuat daftar akun: ' + err.message, 'error');
+        }
+      };
+    }
     if (typeof handleLoginSubmit !== 'function') {
-      window.handleLoginSubmit = function (e) {
+      window.handleLoginSubmit = async function (e) {
         e.preventDefault();
-        showToast('Mode Preview terisolasi: jalankan di GitHub Pages bersama folder ./js/ untuk login penuh.', 'info');
+        if (typeof callApi !== 'function') {
+          showToast('File ./js/config.js belum termuat. Pastikan folder js/ ada di repository GitHub Anda.', 'error');
+          return;
+        }
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value;
+        const btn = document.getElementById('btn-login-submit');
+        if (!username || !password) {
+          showToast('Username dan password wajib diisi.', 'error');
+          return;
+        }
+        btn.disabled = true;
+        btn.innerHTML = '<span>Memeriksa akun...</span>';
+        try {
+          const data = await callApi('loginUser', { username, password });
+          window.AppState.token = data.token;
+          window.AppState.user = data.user;
+          sessionStorage.setItem('alishlah_session_token', data.token);
+          sessionStorage.setItem('alishlah_session_user', JSON.stringify(data.user));
+          document.getElementById('login-form').reset();
+          showToast('Selamat datang, ' + (data.user.displayName || data.user.username) + '!', 'success');
+          initAuthenticatedApp();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="log-in" style="width:18px;height:18px;"></i><span>Masuk ke Sistem</span>';
+          if (window.lucide) lucide.createIcons();
+        }
       };
     }
   </script>
